@@ -1,5 +1,6 @@
 """Tests voor de Demo-omgeving (Demo-organisatie, demo gebruikers, seed data, reset functionaliteit en banner)."""
 
+import os
 from tests.base import BaseTestCase, TEST_PASSWORD_HASH
 from extensions import db
 from models.user import User

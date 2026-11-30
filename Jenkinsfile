@@ -16,6 +16,7 @@ pipeline {
         PYTHONUNBUFFERED = '1'
         PYTHONDONTWRITEBYTECODE = '1'
         PIP_CACHE_DIR = '/tmp/pip-cache'
+        DEMO_PASSWORD = 'digidokters'
     }
 
     stages {

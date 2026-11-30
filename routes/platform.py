@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from flask_login import login_required, current_user
 from extensions import db
 from models.organisatie import Organisatie, UserOrganisatie
@@ -252,7 +252,6 @@ def organisatie_verwijderen(org_id):
 
     org_naam = org.naam
 
-    from flask import session
     from models.registration import Registration
     from models.agenda import AgendaItem, agenda_digidokters
     from models.digidokter import Digidokter
@@ -354,6 +353,7 @@ def organisatie_verwijderen(org_id):
 def demo_reset():
     """Reset de Demo-organisatie naar standaard seed data."""
     from utils.demo_seed import reset_demo_organisation
+    demo_org = None
     try:
         demo_org = reset_demo_organisation()
         flash(f'De organisatie "{demo_org.naam}" is succesvol gereset naar de standaard demonstratiegegevens.', 'success')

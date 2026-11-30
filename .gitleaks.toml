@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "SonarQube project key is geen geheim; oude baseline-rapport"
+paths = ['''gitleaks-baseline\.json''']
+regexTarget = "match"
+regexes = ['''sonar\.projectKey\s*=''']

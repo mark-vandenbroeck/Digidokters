@@ -455,6 +455,26 @@
         </div>
         {% endif %}
 
+        <!-- Demo-organisatie status banner -->
+        {% if is_demo_org %}
+        <div class="alert alert-info d-flex align-items-center justify-content-between gap-2 mx-3 mt-2 mb-0 shadow-sm border-info">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-info-circle-fill fs-5 text-info-emphasis"></i>
+                <div>
+                    <strong>Demo-omgeving:</strong> Dit is een demonstratie-organisatie om de app uit te proberen. Alle gegevens hierin kunnen op elk moment worden gereset.
+                </div>
+            </div>
+            {% if current_user.rol == 'platformbeheerder' %}
+            <form action="{{ url_for('platform.demo_reset') }}" method="POST" class="d-inline ms-2" onsubmit="return confirm('Weet u zeker dat u de organisatie Demo wilt resetten naar de standaard testgegevens? Alle tussentijdse wijzigingen gaan verloren.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Demo Resetten
+                </button>
+            </form>
+            {% endif %}
+        </div>
+        {% endif %}
+
         <!-- Feedback notificatie banners -->
         {% if feedback_meldingen %}
         <div class="dd-feedback-meldingen-container px-3 pt-2">

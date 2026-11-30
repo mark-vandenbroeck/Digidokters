@@ -125,7 +125,8 @@ def update_gebruikershandleiding():
                 "• Koppelingen Beheren & Filters: Via 'Platformbeheer > Koppelingen' kunnen gebruikerskoppelingen aan organisaties worden beheerd met flexibele filters op gebruiker (inclusief wildcards met * en ?), organisatie, groep en status. Het e-mailadres van de gebruiker is direct klikbaar om naar de bewerkfiche te springen. Nieuwe koppelingen kunnen direct worden toegewezen aan gewenste groepen.\n"
                 "• Aanpasbare e-mailsjablonen: Via 'Platformbeheer > E-mailsjablonen' kunnen de standaardsjablonen voor uitnodigingen en herinneringen worden bewerkt met dynamische tags en een live preview.\n"
                 "• Vraagclassificaties & Detail-popups: Onder 'Platformbeheer > Vraagclassificaties' kunnen alle AI-classificaties worden gemonitord en handmatig gecorrigeerd. Klik op een rij om direct een popup-venster met alle details van de registratie te openen. Met de knop 'Batch-analyse starten' kunnen alle ongeclassificeerde vragen asynchroon op de achtergrond worden geanalyseerd met een realtime voortgangsbalk.\n"
-                "• Centrale Sjabloon-organisatie ('Sjabloon'): De organisatie 'Sjabloon' dient uitsluitend als referentie-blauwdruk voor stamgegevens en standaardgroepen. Transacties (registraties, agenda, documenten) zijn hierin uitgeschakeld om het standaardsjabloon zuiver te houden."
+                "• Centrale Sjabloon-organisatie ('Sjabloon'): De organisatie 'Sjabloon' dient uitsluitend als referentie-blauwdruk voor stamgegevens en standaardgroepen. Transacties (registraties, agenda, documenten) zijn hierin uitgeschakeld om het standaardsjabloon zuiver te houden.\n"
+                "• Demonstratie-omgeving ('Demo'): Speciale organisatie ('demo') voorzien van realistische demonstratiedata (consultaties, agenda-items, deelnemers, evaluaties) en voorgeconfigureerde demo-accounts (lezer@example.com, medewerker@example.com, beheerder@example.com met paswoord 'digidokters'). Platformbeheerders kunnen deze organisatie met één klik resetten via de interface-banner of het platformdashboard."
             )
 
     # 2. Hoofdstuk 4: Groepen & Permissiebeheer (Permissiematrix) toevoegen / bijwerken
@@ -420,8 +421,15 @@ def generate_release_notes():
     add_bullet("Integriteitsbescherming Stamgegevens", "Leeftijdscategorieën en toestellen kunnen niet per ongeluk worden gewist zolang deze nog aan geregistreerde consultaties of deelnemers zijn gekoppeld.")
     add_bullet("Volledig Deelnemersbeheer (CRUD)", "Centraal overzicht onder 'Beheer > Deelnemers' met zoekfunctie op naam en postcode, actieve status en wijzigingsmogelijkheden.")
 
-    # 9. Samenvatting per rol
-    add_heading_1("9. Samenvatting: Impact per Gebruikersrol")
+    # 9. Demonstratie-omgeving ('Demo') & 1-Klik Reset
+    add_heading_1("9. Demonstratie-omgeving ('Demo') & 1-Klik Reset")
+    add_bullet("Kandidaat-Omgeving met Realistische Seed Data", "Een speciale demonstratie-organisatie ('Demo') met representatieve voorbeeldgegevens (consultaties, agenda-items, workshops met deelnemers, evaluaties en documenten).")
+    add_bullet("Kant-en-klare Demo Gebruikers", "Voorgeconfigureerde accounts voor lezer@example.com (Lezers), medewerker@example.com (Medewerkers) en beheerder@example.com (Beheerders) met vast paswoord 'digidokters' zonder verplichte wachtwoordwissel.")
+    add_bullet("1-Klik Reset / Refresh voor Platformbeheerders", "Platformbeheerders kunnen de Demo-omgeving op elk moment met één klik herstellen naar de schone standaarddata via de infobanner, het platformdashboard of CLI ('flask reset-demo').")
+    add_bullet("Duidelijke Infobanner & Bescherming", "Een opvallende infobanner informeert gebruikers dat het om een demo-omgeving gaat. De organisatie is permanent beschermd tegen per ongeluk wissen.")
+
+    # 10. Samenvatting per rol
+    add_heading_1("10. Samenvatting: Impact per Gebruikersrol")
     table = doc.add_table(rows=1, cols=3)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.style = 'Table Grid'
@@ -451,10 +459,11 @@ def generate_release_notes():
          "• Toewijzen van gebruikers aan meerdere groepen tegelijk.",
          "Optimale opvolging van workshops en cursussen, betrouwbare capaciteitsbewaking en maximale flexibiliteit in rollen en rechten."),
         ("Platformbeheerder",
+         "• Demo-omgeving beheren en met 1 klik resetten naar standaard voorbeeldgegevens.\n"
          "• Platformbrede aankondigingen sturen naar alle aangesloten beheerders.\n"
          "• Automatische overname van standaardgroepen via Sjabloon bij nieuwe gemeenten.\n"
-         "• Gegarandeerde platformcontinuïteit door bescherming van de laatste superuser.",
-         "Centraal beheer, efficiënte communicatie naar alle gemeenten en gewaarborgde beheercontinuïteit.")
+         "• Gegarandeerde platformcontinuïteit door bescherming van de laatste superuser en demo-organisatie.",
+         "Centraal beheer, demo's geven zonder risico op vervuiling, en gewaarborgde beheercontinuïteit.")
     ]
 
     for rol, nieuw, voordeel in rol_data:

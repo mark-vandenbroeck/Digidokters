@@ -187,6 +187,8 @@
                         <td>
                             {% if g.is_sjabloon %}
                                 <span class="badge bg-info-subtle text-info border border-info-subtle">Sjabloon</span>
+                            {% elif g.slug == 'demo' %}
+                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Demo</span>
                             {% elif g.actief %}
                                 <span class="badge bg-success-subtle text-success border border-success-subtle">Actief</span>
                             {% else %}
@@ -261,6 +263,16 @@
                             <div class="small text-muted">Gebruikers en beheerders koppelen aan aangesloten gemeenten.</div>
                         </div>
                     </a>
+                    <form action="{{ url_for('platform.demo_reset') }}" method="POST" onsubmit="return confirm('Weet u zeker dat u de demonstratie-organisatie Demo wilt resetten naar de standaard testgegevens? Alle tussentijdse wijzigingen gaan verloren.');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline-warning text-start p-3 d-flex align-items-center gap-3 w-100">
+                            <div class="fs-4 text-warning"><i class="bi bi-arrow-clockwise"></i></div>
+                            <div>
+                                <div class="fw-semibold text-dark">Demo-omgeving Resetten</div>
+                                <div class="small text-muted">Organisatie 'Demo' in 1 klik herstellen naar standaard voorbeelddata.</div>
+                            </div>
+                        </button>
+                    </form>
                     <a href="{{ url_for('admin.audit_log') }}" class="btn btn-outline-primary text-start p-3 d-flex align-items-center gap-3">
                         <div class="fs-4 text-primary"><i class="bi bi-shield-shaded"></i></div>
                         <div>

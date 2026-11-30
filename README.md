@@ -182,8 +182,17 @@ Een robuust CLI-script om historische CSV-bestanden met agenda-items en aanwezig
     *   Wanneer een platformbeheerder een nieuwe gemeente of organisatie aanmaakt, worden alle actieve stamgegevens (leeftijdscategorieën, toestellen, activiteitstypes, evaluatieformulieren & vragen, locaties, herkomsten, genderidentiteiten en functies) automatisch gekopieerd uit deze Sjabloon-organisatie.
     *   Aanpassingen die de beheerder in de stamgegevens van de Sjabloon-organisatie maakt, gelden direct als de nieuwe standaard voor alle toekomstige organisaties.
     *   **Strikte Beperking:** In de organisatie "Sjabloon" kunnen uitsluitend stamgegevens worden beheerd. Transacties zoals registraties, agenda-items, feedback, documenten en evaluaties zijn geblokkeerd om vervuiling van het standaardsjabloon te voorkomen.
+*   **Demonstratie-omgeving (`Demo`):** Een speciale tenant met slug `demo` en vlag `is_demo=True`, bedoeld om kandidaat-gemeenten en geïnteresseerden het platform volledig te laten uitproberen.
+    *   *Standaard Stamgegevens:* Krijgt bij initialisatie en reset automatisch een volledige kopie van alle actieve stamgegevens uit de Sjabloon-organisatie.
+    *   *Standaard Demo Gebruikers:* Bevat drie voorgeconfigureerde gebruikersaccounts met wachtwoord `digidokters` (zonder verplichte wachtwoordwissel bij eerste aanmelding):
+        *   `lezer@example.com` (gekoppeld aan groep *Lezers*)
+        *   `medewerker@example.com` (gekoppeld aan groep *Medewerkers*)
+        *   `beheerder@example.com` (gekoppeld aan groep *Beheerders*)
+    *   *Realistische Seed Data:* Voorzien van consultaties, voorbije en toekomstige agenda-sessies, workshops met geregistreerde deelnemers, evaluatieformulieren en -reacties, documenten en feedbackvoorstellen.
+    *   *1-Klik Reset / Refresh:* Platformbeheerders kunnen de Demo-omgeving op elk moment met één simpele klik herstellen naar de standaard demodata (via de banner in de interface, via het platformdashboard of via het CLI-commando `flask reset-demo`).
+    *   *Duidelijke Banner:* Zowel voor gewone gebruikers als beheerders toont een opvallende infobanner dat het om een demo-omgeving gaat die op elk moment kan worden gereset.
 *   **Organisaties Wissen met Cascading Cleanup:** Mogelijkheid om overbodige organisaties permanent te wissen (`/platform/organisaties/<id>/verwijderen`).
-    *   **Veiligheid:** De hoofdorganisatie (ID 1) en de template-organisatie (`Sjabloon`) zijn permanent beschermd tegen wissen.
+    *   **Veiligheid:** De hoofdorganisatie (ID 1), de template-organisatie (`Sjabloon`) en de demonstratie-organisatie (`Demo`) zijn permanent beschermd tegen wissen.
     *   **Volledige Cleanup:** Alle bijbehorende data (registraties, agenda-items, evaluaties, documenten, mappen, stamgegevens en gebruikerskoppelingen) wordt automatisch en geordend verwijderd.
     *   **Duidelijke Waarschuwing:** De interface toont een rode modal die expliciet waarschuwt voor de onomkeerbaarheid en de lijst van alle data die permanent verloren gaat.
 
@@ -341,7 +350,7 @@ Zie de volledige [Handleiding: Agenda Import Script](file:///Users/mark/Python/D
 
 ## 🧪 Unit Tests Uitvoeren
 
-Het platform is uitgerust met een geautomatiseerde test-suite van **399 tests** verdeeld over 44 testbestanden die draaien op een in-memory SQLite database. **Elk afzonderlijk bestand in het project heeft een test coverage van minstens 80%**, met een totale projectdekking van **89%**.
+Het platform is uitgerust met een geautomatiseerde test-suite van **406 tests** verdeeld over 45 testbestanden die draaien op een in-memory SQLite database. **Elk afzonderlijk bestand in het project heeft een test coverage van minstens 80%**, met een totale projectdekking van **89%**.
 
 **Met pytest (aanbevolen):**
 ```bash
@@ -358,7 +367,7 @@ Het platform is uitgerust met een geautomatiseerde test-suite van **399 tests** 
 python -m unittest discover -s tests
 ```
 
-### 📋 Overzicht van de Unit Test Suite (399 tests)
+### 📋 Overzicht van de Unit Test Suite (406 tests)
 
 | # | Testbestand | Aantal Tests | Dekkingsgebied / Beschrijving |
 |---|---|:---:|---|
@@ -376,37 +385,38 @@ python -m unittest discover -s tests
 | 12 | `tests/test_consultatie_locaties.py` | 7 | Consultatielocaties markeren, sticky sessiekeuze bij balieformulier "Nieuw bezoek" |
 | 13 | `tests/test_decorators_extended.py` | 4 | Toegangsbeheerdecorators (admin_required, actief_required, platform_admin_required, writer_required) inclusief edge cases |
 | 14 | `tests/test_deelnemers.py` | 21 | Deelnemersbeheer CRUD, vlag `registreer_deelnemers` op activiteitstypes, realtime LOV keuzelijst, postcode, leeftijdscategorie (LOV) en toestel (LOV), AJAX snel toevoegen en inline pop-up modal, capaciteitsbeheer (`max_deelnemers`), validatie tegen overschrijden en verlagen onder ingeschreven deelnemers, delete-blokkering van gekoppelde stamgegevens, agendalijst-indicatoren, 4e statistieken-tab (`Activiteiten & Deelnemers`) en backup/restore |
-| 15 | `tests/test_digidokter_email.py` | 7 | E-mailvalidatie, duplicatiecontroles en uniekheid voor digidokters |
-| 16 | `tests/test_document_renderer.py` | 31 | In-browser rendering van Word (DOCX/ODT), Excel (XLSX), Markdown, platte tekst en code, paginering, syntax highlighting, sanitization en snippets |
-| 17 | `tests/test_document_search.py` | 3 | Full-text content search binnen documenten (PDF, DOCX, ODT, XLSX, TXT) en context-snippets |
-| 18 | `tests/test_documents_routes.py` | 7 | Mappen- en documentbeheer per organisatie, versiebeheer (v1, v2...), uploaden/downloaden |
-| 19 | `tests/test_email_templates_multitenant.py` | 7 | Meertalige e-mailsjablonen per tenant, custom overrides en fallback naar fabrieksinstellingen |
-| 20 | `tests/test_evaluations.py` | 18 | Evaluatieformulieren, dynamische vragenlijsteditor, token uitnodigingen en herinneringsmails |
-| 21 | `tests/test_evaluations_extended.py` | 10 | In-app evaluaties invullen, validatie tegen dubbele inzendingen en statusoverzichten |
-| 22 | `tests/test_feedback.py` | 9 | Gebruikersfeedback ("Voorstel"/"Foutje?"), stemmen met duimpjes (+1/-1), reacties en schermafbeeldingen |
-| 23 | `tests/test_feedback_notifications.py` | 8 | Notificatiestromen bij nieuwe feedbackitems en reacties, multi-comment notificaties en markeren als gelezen |
-| 24 | `tests/test_functies.py` | 5 | Vrijwilligersfuncties (Digidokter, Digihelper, Lesgever) CRUD, rangschikking en toekenning |
-| 25 | `tests/test_gender_identity.py` | 5 | Dynamische genderidentiteiten CRUD en selectie bij bezoekenregistratie |
-| 26 | `tests/test_groups_and_permissions.py` | 14 | Dynamisch RBAC, fijnmazige permissiematrix per module, multi-groep resolutie, multi-tenant isolatie & bescherming Platformbeheerders |
-| 27 | `tests/test_helpers.py` | 7 | Helperfuncties voor datumformattering, slug-generatie, invoervalidatie en tekstopschoning |
-| 28 | `tests/test_herkomst.py` | 3 | Herkomst stamgegevens lifecycle en toegangscontrole |
-| 29 | `tests/test_import_export.py` | 3 | Data-export (Excel/CSV) met AI-vraagclassificaties, exportfilters, validaties en toegang tot importlogs |
-| 30 | `tests/test_import_handler.py` | 9 | Valideren en parsen van import-bestanden, data-conversie, validatiefouten en kolom-toewijzingen |
-| 31 | `tests/test_mail_extended.py` | 12 | Brevo API integratie, template rendering, foutafhandeling en fallback scenario's |
-| 32 | `tests/test_ping.py` | 2 | Healthcheck en connectivity endpoints voor monitoring |
-| 33 | `tests/test_platform.py` | 9 | Platformbeheer, koppelingen beheren met filters & wildcards, centrale sjabloonorganisatie, cascade delete en organisatie lifecycle |
-| 34 | `tests/test_platform_dashboard_and_templates.py` | 5 | Platformdashboard metrieken, aanpasbare e-mailsjablonen met dynamische tags en live preview |
-| 35 | `tests/test_platform_monitor.py` | 11 | Systeemmonitor dashboard onder Platformbeheer, gezondheidscontroles, live sessietracking, telemetrie en foutenbeheer |
-| 36 | `tests/test_quick_registration.py` | 6 | Touch balieformulier "Nieuw bezoek", sessie-context, sneltags, validatie en lezersblokkering |
-| 37 | `tests/test_registrations.py` | 9 | Consultatieregistraties overzicht, filtering en sortering, detailweergave met AI-resultaten, formuliervalidaties en veilig wissen |
-| 38 | `tests/test_resultaten.py` | 10 | Stamgegeven Resultaten CRUD, statusfilters, veilige verwijdering, conditionele weergave in registratieformulieren, statistieken, CSV/Excel export filter en multi-tenant isolatie |
-| 39 | `tests/test_stamgegevens_delete.py` | 6 | Veilige verwijdering van stamgegevens met integriteitscontroles |
-| 40 | `tests/test_stamgegevens_filter.py` | 10 | Statusfilters (alle/actief/inactief) op alle 9 stamgegevenstabellen |
-| 41 | `tests/test_stamgegevens_mapping.py` | 8 | Alias mapping van legacy leeftijdscategorieën en toestellen naar standaardcategorieën, plus stamgegevens controller helpers |
-| 42 | `tests/test_text_extractor_extended.py` | 11 | Tekstextractie uit PDF, Word (DOCX/ODT), Excel (XLSX) en TXT, snippet-generatie en encoding handling |
-| 43 | `tests/test_user_delete_and_sorting.py` | 10 | Gebruikers veilig verwijderen/ontkoppelen, multi-tenant bescherming en tabel-sorteringen |
-| 44 | `tests/test_vraagcategorieen.py` | 9 | 10 gestandaardiseerde vraagcategorieën, asynchrone AI-classificaties (Gemini), batch-analyse en statistieken |
-| **Totaal** | **44 testsuites** | **399 tests** | **100% geslaagd** |
+| 15 | `tests/test_demo_account.py` | 7 | Demonstratie-omgeving (organisatie 'Demo', demo accounts lezer/medewerker/beheerder met paswoord 'digidokters', realistische transactiedata, 1-klik reset en demo-banner) |
+| 16 | `tests/test_digidokter_email.py` | 7 | E-mailvalidatie, duplicatiecontroles en uniekheid voor digidokters |
+| 17 | `tests/test_document_renderer.py` | 31 | In-browser rendering van Word (DOCX/ODT), Excel (XLSX), Markdown, platte tekst en code, paginering, syntax highlighting, sanitization en snippets |
+| 18 | `tests/test_document_search.py` | 3 | Full-text content search binnen documenten (PDF, DOCX, ODT, XLSX, TXT) en context-snippets |
+| 19 | `tests/test_documents_routes.py` | 7 | Mappen- en documentbeheer per organisatie, versiebeheer (v1, v2...), uploaden/downloaden |
+| 20 | `tests/test_email_templates_multitenant.py` | 7 | Meertalige e-mailsjablonen per tenant, custom overrides en fallback naar fabrieksinstellingen |
+| 21 | `tests/test_evaluations.py` | 18 | Evaluatieformulieren, dynamische vragenlijsteditor, token uitnodigingen en herinneringsmails |
+| 22 | `tests/test_evaluations_extended.py` | 10 | In-app evaluaties invullen, validatie tegen dubbele inzendingen en statusoverzichten |
+| 23 | `tests/test_feedback.py` | 9 | Gebruikersfeedback ("Voorstel"/"Foutje?"), stemmen met duimpjes (+1/-1), reacties en schermafbeeldingen |
+| 24 | `tests/test_feedback_notifications.py` | 8 | Notificatiestromen bij nieuwe feedbackitems en reacties, multi-comment notificaties en markeren als gelezen |
+| 25 | `tests/test_functies.py` | 5 | Vrijwilligersfuncties (Digidokter, Digihelper, Lesgever) CRUD, rangschikking en toekenning |
+| 26 | `tests/test_gender_identity.py` | 5 | Dynamische genderidentiteiten CRUD en selectie bij bezoekenregistratie |
+| 27 | `tests/test_groups_and_permissions.py` | 14 | Dynamisch RBAC, fijnmazige permissiematrix per module, multi-groep resolutie, multi-tenant isolatie & bescherming Platformbeheerders |
+| 28 | `tests/test_helpers.py` | 7 | Helperfuncties voor datumformattering, slug-generatie, invoervalidatie en tekstopschoning |
+| 29 | `tests/test_herkomst.py` | 3 | Herkomst stamgegevens lifecycle en toegangscontrole |
+| 30 | `tests/test_import_export.py` | 3 | Data-export (Excel/CSV) met AI-vraagclassificaties, exportfilters, validaties en toegang tot importlogs |
+| 31 | `tests/test_import_handler.py` | 9 | Valideren en parsen van import-bestanden, data-conversie, validatiefouten en kolom-toewijzingen |
+| 32 | `tests/test_mail_extended.py` | 12 | Brevo API integratie, template rendering, foutafhandeling en fallback scenario's |
+| 33 | `tests/test_ping.py` | 2 | Healthcheck en connectivity endpoints voor monitoring |
+| 34 | `tests/test_platform.py` | 9 | Platformbeheer, koppelingen beheren met filters & wildcards, centrale sjabloonorganisatie, cascade delete en organisatie lifecycle |
+| 35 | `tests/test_platform_dashboard_and_templates.py` | 5 | Platformdashboard metrieken, aanpasbare e-mailsjablonen met dynamische tags en live preview |
+| 36 | `tests/test_platform_monitor.py` | 11 | Systeemmonitor dashboard onder Platformbeheer, gezondheidscontroles, live sessietracking, telemetrie en foutenbeheer |
+| 37 | `tests/test_quick_registration.py` | 6 | Touch balieformulier "Nieuw bezoek", sessie-context, sneltags, validatie en lezersblokkering |
+| 38 | `tests/test_registrations.py` | 9 | Consultatieregistraties overzicht, filtering en sortering, detailweergave met AI-resultaten, formuliervalidaties en veilig wissen |
+| 39 | `tests/test_resultaten.py` | 10 | Stamgegeven Resultaten CRUD, statusfilters, veilige verwijdering, conditionele weergave in registratieformulieren, statistieken, CSV/Excel export filter en multi-tenant isolatie |
+| 40 | `tests/test_stamgegevens_delete.py` | 6 | Veilige verwijdering van stamgegevens met integriteitscontroles |
+| 41 | `tests/test_stamgegevens_filter.py` | 10 | Statusfilters (alle/actief/inactief) op alle 9 stamgegevenstabellen |
+| 42 | `tests/test_stamgegevens_mapping.py` | 8 | Alias mapping van legacy leeftijdscategorieën en toestellen naar standaardcategorieën, plus stamgegevens controller helpers |
+| 43 | `tests/test_text_extractor_extended.py` | 11 | Tekstextractie uit PDF, Word (DOCX/ODT), Excel (XLSX) en TXT, snippet-generatie en encoding handling |
+| 44 | `tests/test_user_delete_and_sorting.py` | 10 | Gebruikers veilig verwijderen/ontkoppelen, multi-tenant bescherming en tabel-sorteringen |
+| 45 | `tests/test_vraagcategorieen.py` | 9 | 10 gestandaardiseerde vraagcategorieën, asynchrone AI-classificaties (Gemini), batch-analyse en statistieken |
+| **Totaal** | **45 testsuites** | **406 tests** | **100% geslaagd** |
 
 ---
 

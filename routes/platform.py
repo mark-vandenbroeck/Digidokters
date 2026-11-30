@@ -246,7 +246,7 @@ def organisatie_toggle(org_id):
 def organisatie_verwijderen(org_id):
     """Wist een organisatie en alle geassocieerde data permanent."""
     org = db.get_or_404(Organisatie, org_id)
-    if org.id == 1 or org.slug == 'sjabloon':
+    if org.id == 1 or org.slug in ('sjabloon', 'demo') or getattr(org, 'is_demo', False):
         flash(f'De organisatie "{org.naam}" is een beschermde systeemorganisatie en kan niet worden gewist.', 'danger')
         return redirect(url_for('platform.organisaties'))
 
@@ -345,6 +345,25 @@ def organisatie_verwijderen(org_id):
     db.session.commit()
 
     flash(f'Organisatie "{org_naam}" en alle bijbehorende gegevens zijn definitief gewist.', 'success')
+    return redirect(url_for('platform.organisaties'))
+
+
+@platform_bp.route('/demo/reset', methods=['POST'])
+@login_required
+@platform_admin_required
+def demo_reset():
+    """Reset de Demo-organisatie naar standaard seed data."""
+    from utils.demo_seed import reset_demo_organisation
+    try:
+        demo_org = reset_demo_organisation()
+        flash(f'De organisatie "{demo_org.naam}" is succesvol gereset naar de standaard demonstratiegegevens.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Fout bij het resetten van de Demo-organisatie: {str(e)}', 'danger')
+
+    referrer = request.referrer
+    if referrer and ('/platform' in referrer or session.get('organisatie_id') == getattr(demo_org, 'id', None)):
+        return redirect(referrer)
     return redirect(url_for('platform.organisaties'))
 
 

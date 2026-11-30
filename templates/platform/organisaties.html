@@ -51,6 +51,8 @@
                             {{ org.naam }}
                             {% if org.slug == 'sjabloon' %}
                             <span class="badge bg-info-subtle text-info border border-info-subtle ms-1">Template</span>
+                            {% elif org.slug == 'demo' or org.is_demo %}
+                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle ms-1">Demo</span>
                             {% elif org.id == 1 %}
                             <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">Hoofd</span>
                             {% endif %}
@@ -65,11 +67,19 @@
                         </td>
                         <td>{{ org.aangemaakt_op.strftime('%d/%m/%Y %H:%M') if org.aangemaakt_op else '–' }}</td>
                         <td class="pe-3 text-end text-nowrap">
+                            {% if org.slug == 'demo' or org.is_demo %}
+                            <form action="{{ url_for('platform.demo_reset') }}" method="POST" class="d-inline me-1" onsubmit="return confirm('Weet u zeker dat u de organisatie Demo wilt resetten naar de standaard testgegevens? Alle tussentijdse wijzigingen gaan verloren.');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-outline-warning" title="Demo Resetten">
+                                    <i class="bi bi-arrow-clockwise me-1"></i>Reset Demo
+                                </button>
+                            </form>
+                            {% endif %}
                             <a href="{{ url_for('platform.organisatie_wijzigen', org_id=org.id) }}"
                                class="btn btn-sm btn-outline-primary" title="Wijzigen">
                                 <i class="bi bi-pencil"></i>
                             </a>
-                            {% if org.id != 1 and org.slug != 'sjabloon' %}
+                            {% if org.id != 1 and org.slug != 'sjabloon' and org.slug != 'demo' and not org.is_demo %}
                             <a href="{{ url_for('platform.organisatie_toggle', org_id=org.id) }}"
                                class="btn btn-sm {% if org.actief %}btn-outline-warning{% else %}btn-outline-success{% endif %} ms-1"
                                title="{% if org.actief %}Deactiveren{% else %}Activeren{% endif %}">
@@ -104,7 +114,7 @@
 
 <!-- ═══════════════════════════════════════════════════════════ MODALS VOOR VERWIJDEREN -->
 {% for org in organisaties %}
-{% if org.id != 1 and org.slug != 'sjabloon' %}
+{% if org.id != 1 and org.slug != 'sjabloon' and org.slug != 'demo' and not org.is_demo %}
 <div class="modal fade" id="verwijderOrgModal{{ org.id }}" tabindex="-1" aria-labelledby="verwijderOrgModalLabel{{ org.id }}" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">

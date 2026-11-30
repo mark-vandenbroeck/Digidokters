@@ -90,6 +90,7 @@ def create_app(config_class=Config):
             'feedback_meldingen': [],
             'huidige_organisatie': None,
             'is_sjabloon_org': False,
+            'is_demo_org': False,
             'openstaande_evaluaties_telling': 0,
             'can_read': lambda feat: False,
             'can_write': lambda feat: False,
@@ -115,6 +116,7 @@ def create_app(config_class=Config):
             huidige_org = get_huidige_organisatie()
             res['huidige_organisatie'] = huidige_org
             res['is_sjabloon_org'] = bool(huidige_org and huidige_org.slug == 'sjabloon')
+            res['is_demo_org'] = bool(huidige_org and (huidige_org.slug == 'demo' or getattr(huidige_org, 'is_demo', False)))
             res['db_schema'] = app.config.get('DB_SCHEMA', 'public')
             res['can_read'] = lambda feat: can_read(feat, user=current_user, org_id=org_id)
             res['can_write'] = lambda feat: can_write(feat, user=current_user, org_id=org_id)
@@ -605,6 +607,13 @@ def create_app(config_class=Config):
         verwerkt, fouten = seed_retroactieve_classificaties(batch_size=25, progress_callback=progress)
         print(f"✓ Voltooid: {verwerkt} consultaties geclassificeerd, {fouten} mislukt.")
 
+    @app.cli.command('reset-demo')
+    def reset_demo_cli():
+        """Reset de Demo-organisatie naar de standaard testgegevens."""
+        from utils.demo_seed import reset_demo_organisation
+        org = reset_demo_organisation()
+        print(f"✓ Organisatie '{org.naam}' (slug='{org.slug}') succesvol gereset met standaard testdata.")
+
     # Synchroniseer tabellen en bestaande gebruikers als Digidokter bij het opstarten
     with app.app_context():
         try:
@@ -651,6 +660,12 @@ def create_app(config_class=Config):
 
             try:
                 db.session.execute(db.text("ALTER TABLE groups ADD COLUMN alleen_eigen_registraties BOOLEAN DEFAULT FALSE NOT NULL"))
+                db.session.commit()
+            except Exception:
+                db.session.rollback()
+
+            try:
+                db.session.execute(db.text("ALTER TABLE organisaties ADD COLUMN is_demo BOOLEAN DEFAULT FALSE NOT NULL"))
                 db.session.commit()
             except Exception:
                 db.session.rollback()

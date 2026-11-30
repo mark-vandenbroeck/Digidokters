@@ -3,7 +3,7 @@
 Zorgt voor een representatieve demonstratie-omgeving voor kandidaat-gemeenten
 met realistische consultaties, agenda-items, evaluaties, deelnemers en gebruikers.
 """
-
+import os
 from datetime import datetime, date, timedelta, timezone
 from werkzeug.security import generate_password_hash
 from extensions import db
@@ -153,7 +153,7 @@ def clean_demo_organisation_data(org_id: int):
 
 def seed_demo_users(org_id: int):
     """Zorg voor de 3 standaard demo gebruikers met paswoord 'digidokters' en de juiste groepen."""
-    password_hash = generate_password_hash("digidokters")
+    password_hash = generate_password_hash(os.getenv("DEMO_PASSWORD"))
     users = {}
 
     for u_cfg in DEMO_USERS_CONFIG:

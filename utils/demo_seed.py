@@ -4,6 +4,7 @@ Zorgt voor een representatieve demonstratie-omgeving voor kandidaat-gemeenten
 met realistische consultaties, agenda-items, evaluaties, deelnemers en gebruikers.
 """
 import os
+import secrets
 from datetime import datetime, date, timedelta, timezone
 from werkzeug.security import generate_password_hash
 from extensions import db
@@ -41,19 +42,43 @@ DEMO_USERS_CONFIG = [
         "naam": "Demo Lezer",
         "email": "lezer@example.com",
         "groep": "Lezers",
-        "rol": ROLE_LEZER
+        "rol": ROLE_LEZER,
+        "random_password": False
     },
     {
         "naam": "Demo Medewerker",
         "email": "medewerker@example.com",
         "groep": "Medewerkers",
-        "rol": ROLE_MEDEWERKER
+        "rol": ROLE_MEDEWERKER,
+        "random_password": False
     },
     {
         "naam": "Demo Beheerder",
         "email": "beheerder@example.com",
         "groep": "Beheerders",
-        "rol": ROLE_BEHEERDER
+        "rol": ROLE_BEHEERDER,
+        "random_password": False
+    },
+    {
+        "naam": "Sophie Martens",
+        "email": "sophie.martens@example.com",
+        "groep": "Medewerkers",
+        "rol": ROLE_MEDEWERKER,
+        "random_password": True
+    },
+    {
+        "naam": "Luc De Backer",
+        "email": "luc.debacker@example.com",
+        "groep": "Medewerkers",
+        "rol": ROLE_MEDEWERKER,
+        "random_password": True
+    },
+    {
+        "naam": "Katrien Peeters",
+        "email": "katrien.peeters@example.com",
+        "groep": "Medewerkers",
+        "rol": ROLE_MEDEWERKER,
+        "random_password": True
     }
 ]
 
@@ -153,6 +178,9 @@ def clean_demo_organisation_data(org_id: int):
 
 def seed_demo_users(org_id: int):
     """Zorg voor de 3 standaard demo gebruikers met paswoord 'digidokters' en de juiste groepen."""
+    demo_password = os.getenv("DEMO_PASSWORD")
+    if not demo_password:
+        raise RuntimeError("Omgevingsvariabele DEMO_PASSWORD is niet ingesteld")
     password_hash = generate_password_hash(os.getenv("DEMO_PASSWORD"))
     users = {}
 
@@ -161,6 +189,7 @@ def seed_demo_users(org_id: int):
         naam = u_cfg["naam"]
         rol = u_cfg["rol"]
         groep_naam = u_cfg["groep"]
+        user_pw_hash = generate_password_hash(secrets.token_urlsafe(24)) if u_cfg.get("random_password") else password_hash
 
         user = User.query.filter(db.func.lower(User.email) == email.lower()).first()
         if not user:
@@ -173,7 +202,7 @@ def seed_demo_users(org_id: int):
                 user = User(
                     naam=naam,
                     email=email,
-                    wachtwoord_hash=password_hash,
+                    wachtwoord_hash=user_pw_hash,
                     rol=rol,
                     actief=True,
                     moet_wachtwoord_wijzigen=False
@@ -182,7 +211,7 @@ def seed_demo_users(org_id: int):
                 db.session.flush()
 
         # Update vaste eigenschappen
-        user.wachtwoord_hash = password_hash
+        user.wachtwoord_hash = user_pw_hash
         user.moet_wachtwoord_wijzigen = False
         user.actief = True
         user.rol = rol
@@ -218,17 +247,22 @@ def seed_demo_data(org_id: int, demo_users: dict):
     """Genereer een complete, realistische set voorbeeldtransacties voor de Demo organisatie."""
     seed_standaard_categorieen()
 
-    # 1. Zorg voor herkenbare vrijwilligers (Digidokters)
+    # 1. Zorg voor herkenbare vrijwilligers (Digidokters) - elke digidokter is gekoppeld aan een gebruiker
+    Digidokter.query.filter_by(organisatie_id=org_id).delete(synchronize_session=False)
+    db.session.flush()
+
     medewerker_user = demo_users.get("medewerker@example.com")
     beheerder_user = demo_users.get("beheerder@example.com")
+    sophie_user = demo_users.get("sophie.martens@example.com")
+    luc_user = demo_users.get("luc.debacker@example.com")
+    katrien_user = demo_users.get("katrien.peeters@example.com")
 
-    # Voeg extra vrijwilligers toe
     vrijwilligers_namen = [
         ("Demo Beheerder", beheerder_user.id if beheerder_user else None),
         ("Demo Medewerker", medewerker_user.id if medewerker_user else None),
-        ("Sophie Martens", None),
-        ("Luc De Backer", None),
-        ("Katrien Peeters", None)
+        ("Sophie Martens", sophie_user.id if sophie_user else None),
+        ("Luc De Backer", luc_user.id if luc_user else None),
+        ("Katrien Peeters", katrien_user.id if katrien_user else None)
     ]
     digidokters = []
     for i, (v_naam, u_id) in enumerate(vrijwilligers_namen):

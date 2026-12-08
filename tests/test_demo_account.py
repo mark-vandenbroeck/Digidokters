@@ -73,6 +73,22 @@ class TestDemoAccount(BaseTestCase):
         beheerder_groepen = beheerder.get_groepen_voor_organisatie(demo_org.id)
         self.assertEqual([g.naam for g in beheerder_groepen], ["Beheerders"])
 
+        # Controleer dat alle demo digidokters gekoppeld zijn aan een gebruiker
+        from models.digidokter import Digidokter
+        demo_digidokters = Digidokter.query.filter_by(organisatie_id=demo_org.id).all()
+        self.assertEqual(len(demo_digidokters), 5)
+        for dd in demo_digidokters:
+            self.assertIsNotNone(dd.user_id, f"Digidokter {dd.naam} heeft geen user_id")
+
+        # Controleer dat extra vrijwilligers een random paswoord hebben (niet 'digidokters')
+        for extra_email in ("sophie.martens@example.com", "luc.debacker@example.com", "katrien.peeters@example.com"):
+            extra_user = User.query.filter_by(email=extra_email).first()
+            self.assertIsNotNone(extra_user)
+            self.assertTrue(extra_user.actief)
+            self.assertFalse(extra_user.moet_wachtwoord_wijzigen)
+            self.assertFalse(check_password_hash(extra_user.wachtwoord_hash, "digidokters"))
+            self.assertEqual([g.naam for g in extra_user.get_groepen_voor_organisatie(demo_org.id)], ["Medewerkers"])
+
     def test_demo_seed_data_richness(self):
         """Test dat er realistische seed data aanwezig is: registraties, agenda, deelnemers en evaluaties."""
         demo_org = reset_demo_organisation()

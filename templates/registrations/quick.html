@@ -317,6 +317,31 @@
                             </div>
                         </div>
                     </div>
+
+                    {% if huidige_organisatie and huidige_organisatie.registreer_postcode %}
+                    <div class="row g-2 align-items-center mt-2">
+                        <div class="col-12 col-sm-4 col-md-3">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-light"><i class="bi bi-geo-alt text-muted"></i></span>
+                                <input type="text" class="form-control" id="postcode_input" name="postcode"
+                                       inputmode="numeric" maxlength="20"
+                                       placeholder="Postcode (optioneel)"
+                                       aria-label="Postcode"
+                                       value="{{ form_data.postcode if form_data else '' }}">
+                            </div>
+                        </div>
+                        {% if populaire_postcodes %}
+                        <div class="col-12 col-sm-8 col-md-9 d-flex flex-wrap align-items-center gap-1" id="postcodeQuickChips">
+                            <span class="text-muted small me-1">Snelkeuze:</span>
+                            {% for pc in populaire_postcodes %}
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2 postcode-chip" data-postcode="{{ pc }}">
+                                {{ pc }}
+                            </button>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
                 </div>
 
                 <hr class="text-muted opacity-25 my-4">
@@ -518,6 +543,24 @@ document.addEventListener('DOMContentLoaded', function() {
     // Focus direct op client veld
     if (clientInput) {
         clientInput.focus();
+    }
+
+    // Snelkeuze postcode-chips
+    const postcodeInput = document.getElementById('postcode_input');
+    const postcodeChipsContainer = document.getElementById('postcodeQuickChips');
+    if (postcodeChipsContainer && postcodeInput) {
+        postcodeChipsContainer.addEventListener('click', function(e) {
+            const chip = e.target.closest('.postcode-chip');
+            if (chip) {
+                postcodeInput.value = chip.getAttribute('data-postcode') || '';
+                postcodeChipsContainer.querySelectorAll('.postcode-chip').forEach(b => {
+                    b.classList.remove('btn-primary', 'text-white');
+                    b.classList.add('btn-outline-secondary');
+                });
+                chip.classList.remove('btn-outline-secondary');
+                chip.classList.add('btn-primary', 'text-white');
+            }
+        });
     }
 
     // Snelle tags toevoegen aan onderwerp veld

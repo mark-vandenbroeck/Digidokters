@@ -42,12 +42,21 @@
                         </select>
                     </div>
 
-                    <div class="col-12">
+                    <div class="col-12 {% if (huidige_organisatie and huidige_organisatie.registreer_postcode) or reg.postcode %}col-sm-8{% endif %}">
                         <label for="client" class="form-label">Bezoeker (Voornaam of initialen) <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="client" name="client"
                                value="{{ reg.client }}" placeholder="Bijv. Jan of J.P." maxlength="150" required>
                         <div class="form-text text-muted small">Om privacyredenen (AVG/GDPR) gelieve geen volledige namen in te voeren. Voornaam of initialen volstaan.</div>
                     </div>
+
+                    {% if (huidige_organisatie and huidige_organisatie.registreer_postcode) or reg.postcode %}
+                    <div class="col-12 col-sm-4">
+                        <label for="postcode" class="form-label">Postcode</label>
+                        <input type="text" class="form-control" id="postcode" name="postcode"
+                               inputmode="numeric" maxlength="20"
+                               value="{{ reg.postcode or '' }}" placeholder="Bijv. 1840">
+                    </div>
+                    {% endif %}
 
                     <div class="col-12 col-sm-6">
                         <div class="form-label fw-bold">Nieuwe bezoeker</div>

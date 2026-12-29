@@ -22,7 +22,25 @@ PAGINA_GROOTTE = 20
 
 def _keuzelijsten():
     """Haal actieve keuzelijsten op voor formulieren."""
-    from utils.tenant import filter_op_organisatie
+    from sqlalchemy import func
+    from utils.tenant import filter_op_organisatie, get_huidige_organisatie
+    org = get_huidige_organisatie()
+    populaire_postcodes = []
+    if org and getattr(org, 'registreer_postcode', False):
+        rows = (
+            db.session.query(Registration.postcode, func.count(Registration.id).label('cnt'))
+            .filter(
+                Registration.organisatie_id == org.id,
+                Registration.postcode.isnot(None),
+                Registration.postcode != ''
+            )
+            .group_by(Registration.postcode)
+            .order_by(func.count(Registration.id).desc())
+            .limit(5)
+            .all()
+        )
+        populaire_postcodes = [r[0] for r in rows]
+
     return {
         'digidokters': filter_op_organisatie(Digidokter.query.filter_by(actief=True), Digidokter).order_by(Digidokter.volgorde, Digidokter.naam).all(),
         'leeftijdscategorieën': filter_op_organisatie(AgeCategory.query.filter_by(actief=True), AgeCategory).order_by(AgeCategory.volgorde, AgeCategory.naam).all(),
@@ -31,6 +49,7 @@ def _keuzelijsten():
         'genderidentiteiten': filter_op_organisatie(GenderIdentity.query.filter_by(actief=True), GenderIdentity).order_by(GenderIdentity.volgorde, GenderIdentity.naam).all(),
         'consultatie_locaties': filter_op_organisatie(Location.query.filter_by(actief=True, gebruikt_voor_consultaties=True), Location).order_by(Location.volgorde, Location.naam).all(),
         'resultaten': filter_op_organisatie(Resultaat.query.filter_by(actief=True), Resultaat).order_by(Resultaat.volgorde, Resultaat.omschrijving).all(),
+        'populaire_postcodes': populaire_postcodes,
     }
 
 
@@ -94,6 +113,7 @@ def lijst():
         query = query.filter(
             db.or_(
                 Registration.client.ilike(f'%{zoek}%'),
+                Registration.postcode.ilike(f'%{zoek}%'),
                 Registration.onderwerp.ilike(f'%{zoek}%'),
                 Registration.registratienummer.ilike(f'%{zoek}%'),
                 Registration.herkomst.has(Herkomst.naam.ilike(f'%{zoek}%')),
@@ -266,6 +286,7 @@ def nieuw():
                                    default_digidokter_id=default_digidokter_id)
 
         client = request.form.get('client', '').strip()
+        postcode = request.form.get('postcode', '').strip()[:20] or None
         digidokter_id = request.form.get('digidokter_id', 0, type=int)
         nieuwe_klant = request.form.get('nieuwe_klant') == 'ja'
         herkomst_id = request.form.get('herkomst_id', 0, type=int) or None
@@ -352,6 +373,7 @@ def nieuw():
             registratienummer=Registration.genereer_registratienummer(org_id, datum.year),
             datum=datum,
             client=client,
+            postcode=postcode,
             digidokter_id=digidokter_id,
             nieuwe_klant=nieuwe_klant,
             herkomst_id=herkomst_id,
@@ -445,6 +467,7 @@ def snel():
             datum_str = str(date.today())
 
         client = request.form.get('client', '').strip()
+        postcode = request.form.get('postcode', '').strip()[:20] or None
         digidokter_id = request.form.get('digidokter_id', 0, type=int)
         nieuwe_klant = request.form.get('nieuwe_klant') == 'ja'
         herkomst_id = request.form.get('herkomst_id', 0, type=int) or None
@@ -540,6 +563,7 @@ def snel():
             registratienummer=Registration.genereer_registratienummer(org_id, datum.year),
             datum=datum,
             client=client,
+            postcode=postcode,
             digidokter_id=digidokter_id,
             nieuwe_klant=nieuwe_klant,
             herkomst_id=herkomst_id,
@@ -635,6 +659,7 @@ def wijzigen(reg_id):
             return render_template('registrations/edit.html', reg=reg, **keuzes, terug_url=terug_url)
 
         client = request.form.get('client', '').strip()
+        postcode = request.form.get('postcode', '').strip()[:20] or None
         digidokter_id = request.form.get('digidokter_id', 0, type=int)
         nieuwe_klant = request.form.get('nieuwe_klant') == 'ja'
         herkomst_id = request.form.get('herkomst_id', 0, type=int) or None
@@ -715,6 +740,8 @@ def wijzigen(reg_id):
         oude_onderwerp = reg.onderwerp
         reg.datum = datum
         reg.client = client
+        if 'postcode' in request.form:
+            reg.postcode = postcode
         reg.digidokter_id = digidokter_id
         reg.nieuwe_klant = nieuwe_klant
         reg.herkomst_id = herkomst_id

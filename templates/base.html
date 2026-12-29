@@ -312,6 +312,11 @@
                 </a>
                 {% endif %}
                 {% if not is_sjabloon_org and current_user.is_beheerder() %}
+                <a href="{{ url_for('admin.instellingen') }}"
+                   class="dd-nav-link {% if request.endpoint == 'admin.instellingen' %}active{% endif %}">
+                    <i class="bi bi-sliders"></i>
+                    <span>Instellingen</span>
+                </a>
                 <a href="{{ url_for('admin.backup') }}"
                    class="dd-nav-link {% if request.endpoint == 'admin.backup' %}active{% endif %}">
                     <i class="bi bi-download"></i>

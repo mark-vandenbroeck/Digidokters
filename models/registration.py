@@ -10,6 +10,7 @@ class Registration(db.Model):
     registratienummer = db.Column(db.String(20), nullable=False, index=True)
     datum = db.Column(db.Date, nullable=False, default=date.today)
     client = db.Column(db.String(150), nullable=False)
+    postcode = db.Column(db.String(20), nullable=True)
     digidokter_id = db.Column(db.Integer, db.ForeignKey('digidokters.id'), nullable=False, index=True)
     nieuwe_klant = db.Column(db.Boolean, default=False, nullable=False)
     herkomst_id = db.Column(db.Integer, db.ForeignKey('herkomst.id'), nullable=True, index=True)

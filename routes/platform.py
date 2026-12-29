@@ -932,78 +932,131 @@ def vraagclassificaties_batch_status():
 def communicatie():
     """
     Platformbeheerders kunnen een aankondiging of belangrijke app-wijziging
-    versturen naar alle beheerders van alle actieve organisaties.
+    versturen naar beheerders, medewerkers of alle actieve gebruikers van alle actieve organisaties.
     """
     from utils.mail import verstuur_email
     from models.group import Group, UserGroup
-    from models.constants import ROLE_BEHEERDER, ROLE_PLATFORMBEHEERDER
 
     active_orgs = Organisatie.query.filter(Organisatie.actief == True, Organisatie.slug != 'sjabloon').all()
     active_org_ids = [org.id for org in active_orgs]
 
-    # Haal alle actieve gebruikers op die lid zijn van de groep 'Beheerders' of 'Platformbeheerders'
-    group_users = (
+    doelgroep = (
+        request.form.get('doelgroep', 'alle_beheerders')
+        if request.method == 'POST'
+        else request.args.get('doelgroep', 'alle_beheerders')
+    ).strip()
+    if doelgroep not in ('alle_beheerders', 'alle_gebruikers', 'alle_medewerkers'):
+        doelgroep = 'alle_beheerders'
+
+    # Haal alle actieve gebruikerskoppelingen op over alle actieve organisaties
+    active_links = (
         db.session.query(User, Organisatie)
-        .join(UserGroup, User.id == UserGroup.user_id)
-        .join(Group, UserGroup.groep_id == Group.id)
-        .join(Organisatie, Group.organisatie_id == Organisatie.id)
+        .join(UserOrganisatie, User.id == UserOrganisatie.user_id)
+        .join(Organisatie, UserOrganisatie.organisatie_id == Organisatie.id)
         .filter(
-            Group.organisatie_id.in_(active_org_ids),
-            Group.actief == True,
-            db.func.lower(Group.naam).in_(['beheerders', 'platformbeheerders']),
+            UserOrganisatie.organisatie_id.in_(active_org_ids) if active_org_ids else False,
+            UserOrganisatie.actief == True,
             User.actief == True,
             Organisatie.actief == True
         )
         .all()
     )
 
-    # Verzamel unieke ontvangers per e-mailadres
-    users_dict = {}
-    beheerders_zonder_email_dict = {}
+    # Bepaal per (user_id, org_id) of de gebruiker lid is van de groep 'Beheerders' of 'Platformbeheerders'
+    beheerder_links = set(
+        db.session.query(UserGroup.user_id, Group.organisatie_id)
+        .join(Group, UserGroup.groep_id == Group.id)
+        .filter(
+            Group.organisatie_id.in_(active_org_ids) if active_org_ids else False,
+            Group.actief == True,
+            db.func.lower(Group.naam).in_(['beheerders', 'platformbeheerders'])
+        )
+        .all()
+    )
 
-    for user, org in group_users:
+    # Verzamel alle actieve gebruikers en hun beheerderstatus over het platform
+    users_dict = {}
+    zonder_email_dict = {}
+
+    for user, org in active_links:
+        is_beh_in_org = (user.id, org.id) in beheerder_links
         email = (user.email or '').strip().lower()
         if not email:
-            if user.id not in beheerders_zonder_email_dict:
-                beheerders_zonder_email_dict[user.id] = {
+            if user.id not in zonder_email_dict:
+                zonder_email_dict[user.id] = {
                     'user': user,
-                    'naam': user.naam or user.gebruikersnaam or 'Geen naam',
-                    'organisaties': set()
+                    'naam': user.naam or 'Geen naam',
+                    'organisaties': set(),
+                    'is_beheerder': False
                 }
-            beheerders_zonder_email_dict[user.id]['organisaties'].add(org.naam)
+            zonder_email_dict[user.id]['organisaties'].add(org.naam)
+            if is_beh_in_org:
+                zonder_email_dict[user.id]['is_beheerder'] = True
             continue
+
         if email not in users_dict:
             users_dict[email] = {
                 'user': user,
                 'email': email,
                 'naam': user.naam or email,
-                'organisaties': set()
+                'organisaties': set(),
+                'is_beheerder': False
             }
         users_dict[email]['organisaties'].add(org.naam)
+        if is_beh_in_org:
+            users_dict[email]['is_beheerder'] = True
 
-    ontvangers_lijst = []
-    for email, data in users_dict.items():
-        ontvangers_lijst.append({
+    def _matches_doelgroep(item_dict):
+        if doelgroep == 'alle_beheerders':
+            return item_dict['is_beheerder']
+        if doelgroep == 'alle_medewerkers':
+            return not item_dict['is_beheerder']
+        return True
+
+    alle_ontvangers_count = len(users_dict)
+    beheerders_count = sum(1 for d in users_dict.values() if d['is_beheerder'])
+    medewerkers_count = alle_ontvangers_count - beheerders_count
+
+    ontvangers_lijst = [
+        {
             'user': data['user'],
             'email': email,
             'naam': data['naam'],
-            'organisaties': sorted(list(data['organisaties']))
-        })
+            'organisaties': sorted(list(data['organisaties'])),
+            'is_beheerder': data['is_beheerder']
+        }
+        for email, data in users_dict.items()
+        if _matches_doelgroep(data)
+    ]
     ontvangers_lijst.sort(key=lambda x: (x['naam'] or '').lower())
 
-    beheerders_zonder_email = []
-    for uid, bdata in beheerders_zonder_email_dict.items():
-        beheerders_zonder_email.append({
+    beheerders_zonder_email = [
+        {
             'user': bdata['user'],
             'naam': bdata['naam'],
-            'organisaties': sorted(list(bdata['organisaties']))
-        })
+            'organisaties': sorted(list(bdata['organisaties'])),
+            'is_beheerder': bdata['is_beheerder']
+        }
+        for bdata in zonder_email_dict.values()
+        if _matches_doelgroep(bdata)
+    ]
     beheerders_zonder_email.sort(key=lambda x: (x['naam'] or '').lower())
 
     # Verzamel alle historische communicatieberichten over het platform
     from models.communicatie import CommunicatieLog
     import json
     historiek = CommunicatieLog.query.order_by(CommunicatieLog.verzonden_op.desc()).all()
+
+    template_ctx = dict(
+        ontvangers=ontvangers_lijst,
+        beheerders_zonder_email=beheerders_zonder_email,
+        active_orgs=active_orgs,
+        historiek=historiek,
+        doelgroep=doelgroep,
+        alle_ontvangers_count=alle_ontvangers_count,
+        beheerders_count=beheerders_count,
+        medewerkers_count=medewerkers_count,
+    )
 
     if request.method == 'POST':
         onderwerp = (request.form.get('onderwerp') or '').strip()
@@ -1012,23 +1065,30 @@ def communicatie():
 
         if not onderwerp:
             flash('Onderwerp is verplicht.', 'danger')
-            return render_template('platform/communicatie.html', ontvangers=ontvangers_lijst, beheerders_zonder_email=beheerders_zonder_email, active_orgs=active_orgs, historiek=historiek, onderwerp=onderwerp, bericht=bericht)
+            return render_template('platform/communicatie.html', onderwerp=onderwerp, bericht=bericht, **template_ctx)
 
         if not bericht:
             flash('Berichttekst is verplicht.', 'danger')
-            return render_template('platform/communicatie.html', ontvangers=ontvangers_lijst, beheerders_zonder_email=beheerders_zonder_email, active_orgs=active_orgs, historiek=historiek, onderwerp=onderwerp, bericht=bericht)
+            return render_template('platform/communicatie.html', onderwerp=onderwerp, bericht=bericht, **template_ctx)
+
+        doelgroep_labels = {
+            'alle_beheerders': 'Alle actieve beheerders',
+            'alle_gebruikers': 'Alle actieve gebruikers',
+            'alle_medewerkers': 'Alle medewerkers & lezers',
+        }
+        doelgroep_label = doelgroep_labels.get(doelgroep, 'Ontvangers')
 
         if actie == 'test':
             test_email = current_user.email if (current_user and current_user.is_authenticated) else None
             if not test_email:
                 flash('Uw gebruikersaccount heeft geen e-mailadres geconfigureerd om een testmail naar te sturen.', 'warning')
-                return render_template('platform/communicatie.html', ontvangers=ontvangers_lijst, beheerders_zonder_email=beheerders_zonder_email, active_orgs=active_orgs, historiek=historiek, onderwerp=onderwerp, bericht=bericht)
+                return render_template('platform/communicatie.html', onderwerp=onderwerp, bericht=bericht, **template_ctx)
             try:
                 test_onderwerp = f"[PROEFMAIL] {onderwerp}"
                 test_inhoud = (
                     f"--- DIT IS EEN TEST- / PROEFMAIL ---\n"
                     f"Afzender: {current_user.naam or test_email} ({test_email})\n"
-                    f"Doelgroep bij definitieve verzending: Alle actieve beheerders ({len(ontvangers_lijst)} personen over {len(active_orgs)} organisaties)\n"
+                    f"Doelgroep bij definitieve verzending: {doelgroep_label} ({len(ontvangers_lijst)} personen over {len(active_orgs)} organisaties)\n"
                     f"------------------------------------------------------------\n\n"
                     f"{bericht}"
                 )
@@ -1036,17 +1096,17 @@ def communicatie():
                 flash(f'Proefmail succesvol verzonden naar uw eigen e-mailadres ({test_email}). Controleer uw inbox.', 'info')
             except Exception as e:
                 flash(f'Fout bij versturen van test-e-mail: {str(e)}', 'danger')
-            return render_template('platform/communicatie.html', ontvangers=ontvangers_lijst, beheerders_zonder_email=beheerders_zonder_email, active_orgs=active_orgs, historiek=historiek, onderwerp=onderwerp, bericht=bericht)
+            return render_template('platform/communicatie.html', onderwerp=onderwerp, bericht=bericht, **template_ctx)
 
         if not ontvangers_lijst:
-            flash('Er zijn geen actieve beheerders gevonden om de e-mail naar te sturen.', 'warning')
-            return render_template('platform/communicatie.html', ontvangers=ontvangers_lijst, beheerders_zonder_email=beheerders_zonder_email, active_orgs=active_orgs, historiek=historiek, onderwerp=onderwerp, bericht=bericht)
+            flash('Er zijn geen actieve ontvangers gevonden voor de gekozen doelgroep.', 'warning')
+            return render_template('platform/communicatie.html', onderwerp=onderwerp, bericht=bericht, **template_ctx)
 
         email_adressen = [r['email'] for r in ontvangers_lijst]
 
         try:
-            success, msg = verstuur_email(email_adressen, onderwerp, bericht, als_bcc=True)
-            
+            verstuur_email(email_adressen, onderwerp, bericht, als_bcc=True)
+
             # Bewaar in communicatie_logs met volledige metadata
             log_entry = CommunicatieLog(
                 organisatie_id=None,
@@ -1054,7 +1114,7 @@ def communicatie():
                 afzender_naam=current_user.naam or current_user.email,
                 afzender_email=current_user.email,
                 type='platform',
-                doelgroep='alle_beheerders',
+                doelgroep=doelgroep,
                 onderwerp=onderwerp,
                 inhoud=bericht,
                 ontvangers_json=json.dumps([{
@@ -1069,13 +1129,13 @@ def communicatie():
             db.session.add(log_entry)
             db.session.commit()
 
-            flash(f'Aankondiging succesvol verzonden naar {len(email_adressen)} beheerder(s) over {len(active_orgs)} actieve organisatie(s).', 'success')
-            return redirect(url_for('platform.communicatie'))
+            flash(f'Aankondiging succesvol verzonden naar {len(email_adressen)} ontvanger(s) ({doelgroep_label.lower()}) over {len(active_orgs)} actieve organisatie(s).', 'success')
+            return redirect(url_for('platform.communicatie', doelgroep=doelgroep))
         except Exception as e:
             flash(f'Fout bij versturen van e-mail: {str(e)}', 'danger')
-            return render_template('platform/communicatie.html', ontvangers=ontvangers_lijst, beheerders_zonder_email=beheerders_zonder_email, active_orgs=active_orgs, historiek=historiek, onderwerp=onderwerp, bericht=bericht)
+            return render_template('platform/communicatie.html', onderwerp=onderwerp, bericht=bericht, **template_ctx)
 
-    return render_template('platform/communicatie.html', ontvangers=ontvangers_lijst, beheerders_zonder_email=beheerders_zonder_email, active_orgs=active_orgs, historiek=historiek, onderwerp='', bericht='')
+    return render_template('platform/communicatie.html', onderwerp='', bericht='', **template_ctx)
 
 
 @platform_bp.route('/communicatie/log/<int:log_id>')

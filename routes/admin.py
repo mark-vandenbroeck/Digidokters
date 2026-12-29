@@ -2796,3 +2796,27 @@ def deelnemers_api_zoeken():
         }
         for d in deelnemers
     ])
+
+
+# ---------------------------------------------------------------------------
+# Organisatie-instellingen (voor lokale beheerders)
+# ---------------------------------------------------------------------------
+
+@admin_bp.route('/instellingen', methods=['GET', 'POST'])
+@login_required
+@admin_required
+def instellingen():
+    """Algemene instellingen van de actieve organisatie beheren."""
+    from utils.tenant import get_huidige_organisatie
+    org = get_huidige_organisatie()
+    if not org:
+        flash('Geen actieve organisatie geselecteerd.', 'danger')
+        return redirect(url_for('reg.lijst'))
+
+    if request.method == 'POST':
+        org.registreer_postcode = request.form.get('registreer_postcode') == 'on'
+        db.session.commit()
+        flash('Organisatie-instellingen opgeslagen.', 'success')
+        return redirect(url_for('admin.instellingen'))
+
+    return render_template('admin/instellingen.html', org=org)

@@ -299,6 +299,39 @@
             </div>
             {% endif %}
 
+            {% if heeft_postcode_stats %}
+            <!-- Spreiding per Postcode -->
+            <div class="col-12 col-md-6">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-mailbox me-1 text-primary"></i>Spreiding per Postcode</span>
+                        {% if per_postcode %}
+                        <span class="badge bg-light text-dark border fw-normal">{{ per_postcode|length }} postcode{{ 's' if per_postcode|length != 1 else '' }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        {% if per_postcode and totaal_met_postcode > 0 %}
+                        {% for pc, aantal in per_postcode[:10] %}
+                        {% set pct = (aantal / totaal_met_postcode * 100)|round(1) if totaal_met_postcode > 0 else 0 %}
+                        <div class="dd-progress-row">
+                            <div class="dd-progress-label">{{ pc }}</div>
+                            <div class="dd-progress-bar-wrap">
+                                <div class="dd-progress-fill bg-info" style="width: {{ pct }}%"></div>
+                            </div>
+                            <div class="dd-progress-count">{{ aantal }} <small class="text-muted">({{ pct }}%)</small></div>
+                        </div>
+                        {% endfor %}
+                        {% if per_postcode|length > 10 %}
+                        <div class="text-muted small mt-2">+ {{ per_postcode|length - 10 }} andere postcode(s)</div>
+                        {% endif %}
+                        {% else %}
+                        <p class="text-muted text-center py-4 mb-0">Geen postcodes geregistreerd voor deze periode.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
             <!-- Verdeling over locaties -->
             <div class="col-12 col-md-6">
                 <div class="card h-100">

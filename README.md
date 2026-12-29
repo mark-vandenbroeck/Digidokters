@@ -61,6 +61,7 @@ Het platform is opgebouwd rond een **shared-database, shared-schema multi-tenant
 *   **Detailpagina & AI-Inzage:** Op de detailpagina van een registratie worden alle gegevens overzichtelijk getoond, inclusief het geregistreerde resultaat en de AI-vraagclassificatie (toegewezen categorie, zekerheidsscore in % en de toelichting/motivatie van het model).
 *   **Filterbehoud bij Navigatie:** Bij het doorklikken naar de detailpagina (oogje) of het wijzigingsformulier (potloodje) en het vervolgens terugkeren naar het registratieoverzicht blijven alle actieve filters en zoekopdrachten bewaard.
 *   **Dynamische Genderidentiteit:** Het geslacht van de bezoeker wordt gekozen uit de geconfigureerde genderidentiteiten van de organisatie (standaard 'Man' en 'Vrouw', uitbreidbaar via stamgegevens).
+*   **Optionele Postcode-registratie per Organisatie:** Organisaties kunnen via Platformbeheer (`registreer_postcode`) een optioneel postcodeveld activeren op registratieformulieren. In het snelle balieformulier verschijnen de top-5 meest gebruikte postcodes automatisch als klikbare snelkeuze-chips, en op het statistiekendashboard (Tab 1) wordt automatisch de kaart *Spreiding per Postcode* getoond. Organisaties die dit niet activeren merken niets van deze extra optie.
 *   **Consultatielocaties:** Indien er binnen de organisatie meerdere locaties zijn gemarkeerd als *"Gebruikt voor consultaties"*, kan de specifieke locatie direct worden geselecteerd. Bij exact één consultatielocatie wordt deze automatisch zonder extra dropdown toegekend.
 *   **Realtime Asynchrone AI-classificatie:** Zodra een consultatie wordt opgeslagen of bewerkt, wordt de vraag op de achtergrond binnen 1-2 seconden geanalyseerd via Google Gemini AI en toegekend aan de passende categorie.
 *   **Optionele 'Alleen eigen registraties tonen' restrictie:** Wanneer geconfigureerd via groepenbeheer, wordt de Digidokter-filterdropdown verborgen en toont het registratieoverzicht uitsluitend de consultaties van de ingelogde digidokter.
@@ -350,7 +351,7 @@ Zie de volledige [Handleiding: Agenda Import Script](file:///Users/mark/Python/D
 
 ## 🧪 Unit Tests Uitvoeren
 
-Het platform is uitgerust met een geautomatiseerde test-suite van **406 tests** verdeeld over 45 testbestanden die draaien op een in-memory SQLite database. **Elk afzonderlijk bestand in het project heeft een test coverage van minstens 80%**, met een totale projectdekking van **89%**.
+Het platform is uitgerust met een geautomatiseerde test-suite van **411 tests** verdeeld over 46 testbestanden die draaien op een in-memory SQLite database. **Elk afzonderlijk bestand in het project heeft een test coverage van minstens 80%**, met een totale projectdekking van **89%**.
 
 **Met pytest (aanbevolen):**
 ```bash
@@ -367,7 +368,7 @@ Het platform is uitgerust met een geautomatiseerde test-suite van **406 tests** 
 python -m unittest discover -s tests
 ```
 
-### 📋 Overzicht van de Unit Test Suite (406 tests)
+### 📋 Overzicht van de Unit Test Suite (411 tests)
 
 | # | Testbestand | Aantal Tests | Dekkingsgebied / Beschrijving |
 |---|---|:---:|---|
@@ -407,16 +408,17 @@ python -m unittest discover -s tests
 | 34 | `tests/test_platform.py` | 9 | Platformbeheer, koppelingen beheren met filters & wildcards, centrale sjabloonorganisatie, cascade delete en organisatie lifecycle |
 | 35 | `tests/test_platform_dashboard_and_templates.py` | 5 | Platformdashboard metrieken, aanpasbare e-mailsjablonen met dynamische tags en live preview |
 | 36 | `tests/test_platform_monitor.py` | 11 | Systeemmonitor dashboard onder Platformbeheer, gezondheidscontroles, live sessietracking, telemetrie en foutenbeheer |
-| 37 | `tests/test_quick_registration.py` | 6 | Touch balieformulier "Nieuw bezoek", sessie-context, sneltags, validatie en lezersblokkering |
-| 38 | `tests/test_registrations.py` | 9 | Consultatieregistraties overzicht, filtering en sortering, detailweergave met AI-resultaten, formuliervalidaties en veilig wissen |
-| 39 | `tests/test_resultaten.py` | 10 | Stamgegeven Resultaten CRUD, statusfilters, veilige verwijdering, conditionele weergave in registratieformulieren, statistieken, CSV/Excel export filter en multi-tenant isolatie |
-| 40 | `tests/test_stamgegevens_delete.py` | 6 | Veilige verwijdering van stamgegevens met integriteitscontroles |
-| 41 | `tests/test_stamgegevens_filter.py` | 10 | Statusfilters (alle/actief/inactief) op alle 9 stamgegevenstabellen |
-| 42 | `tests/test_stamgegevens_mapping.py` | 8 | Alias mapping van legacy leeftijdscategorieën en toestellen naar standaardcategorieën, plus stamgegevens controller helpers |
-| 43 | `tests/test_text_extractor_extended.py` | 11 | Tekstextractie uit PDF, Word (DOCX/ODT), Excel (XLSX) en TXT, snippet-generatie en encoding handling |
-| 44 | `tests/test_user_delete_and_sorting.py` | 10 | Gebruikers veilig verwijderen/ontkoppelen, multi-tenant bescherming en tabel-sorteringen |
-| 45 | `tests/test_vraagcategorieen.py` | 9 | 10 gestandaardiseerde vraagcategorieën, asynchrone AI-classificaties (Gemini), batch-analyse en statistieken |
-| **Totaal** | **45 testsuites** | **406 tests** | **100% geslaagd** |
+| 37 | `tests/test_postcode_registratie.py` | 5 | Optionele postcoderegistratie per organisatie (`registreer_postcode`), Beheer > Instellingen, snelkeuze-chips, statistieken (Tab 1), CSV-export en backup/restore |
+| 38 | `tests/test_quick_registration.py` | 6 | Touch balieformulier "Nieuw bezoek", sessie-context, sneltags, validatie en lezersblokkering |
+| 39 | `tests/test_registrations.py` | 9 | Consultatieregistraties overzicht, filtering en sortering, detailweergave met AI-resultaten, formuliervalidaties en veilig wissen |
+| 40 | `tests/test_resultaten.py` | 10 | Stamgegeven Resultaten CRUD, statusfilters, veilige verwijdering, conditionele weergave in registratieformulieren, statistieken, CSV/Excel export filter en multi-tenant isolatie |
+| 41 | `tests/test_stamgegevens_delete.py` | 6 | Veilige verwijdering van stamgegevens met integriteitscontroles |
+| 42 | `tests/test_stamgegevens_filter.py` | 10 | Statusfilters (alle/actief/inactief) op alle 9 stamgegevenstabellen |
+| 43 | `tests/test_stamgegevens_mapping.py` | 8 | Alias mapping van legacy leeftijdscategorieën en toestellen naar standaardcategorieën, plus stamgegevens controller helpers |
+| 44 | `tests/test_text_extractor_extended.py` | 11 | Tekstextractie uit PDF, Word (DOCX/ODT), Excel (XLSX) en TXT, snippet-generatie en encoding handling |
+| 45 | `tests/test_user_delete_and_sorting.py` | 10 | Gebruikers veilig verwijderen/ontkoppelen, multi-tenant bescherming en tabel-sorteringen |
+| 46 | `tests/test_vraagcategorieen.py` | 9 | 10 gestandaardiseerde vraagcategorieën, asynchrone AI-classificaties (Gemini), batch-analyse en statistieken |
+| **Totaal** | **46 testsuites** | **411 tests** | **100% geslaagd** |
 
 ---
 

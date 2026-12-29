@@ -45,6 +45,11 @@
                 <dt class="col-sm-4 text-muted fw-normal small">Bezoeker</dt>
                 <dd class="col-sm-8">{{ reg.client }}</dd>
 
+                {% if reg.postcode or (huidige_organisatie and huidige_organisatie.registreer_postcode) %}
+                <dt class="col-sm-4 text-muted fw-normal small">Postcode</dt>
+                <dd class="col-sm-8">{{ reg.postcode if reg.postcode else '–' }}</dd>
+                {% endif %}
+
                 <dt class="col-sm-4 text-muted fw-normal small">Digidokter</dt>
                 <dd class="col-sm-8">{{ reg.digidokter.naam if reg.digidokter else '–' }}</dd>
 

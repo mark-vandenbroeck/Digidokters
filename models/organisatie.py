@@ -11,6 +11,7 @@ class Organisatie(db.Model):
     slug = db.Column(db.String(80), unique=True, nullable=False, index=True)
     actief = db.Column(db.Boolean, default=True, nullable=False)
     is_demo = db.Column(db.Boolean, default=False, nullable=False, server_default=db.false())
+    registreer_postcode = db.Column(db.Boolean, default=False, nullable=False, server_default=db.false())
     aangemaakt_op = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
     # Relationships

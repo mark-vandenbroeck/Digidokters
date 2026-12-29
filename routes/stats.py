@@ -280,6 +280,30 @@ def overzicht():
 
     totaal_resultaten = sum(r[1] for r in per_resultaat)
 
+    # Per postcode (enkel tonen als organisatie dit gebruikt of als er postcodes zijn geregistreerd)
+    from utils.tenant import get_huidige_organisatie
+    huidige_org = get_huidige_organisatie()
+    registreer_postcode_actief = bool(huidige_org and getattr(huidige_org, 'registreer_postcode', False))
+
+    per_postcode_raw = (
+        jaar_filter(
+            db.session.query(
+                Registration.postcode,
+                func.count(Registration.id).label('aantal')
+            )
+            .filter(
+                Registration.postcode.isnot(None),
+                Registration.postcode != ''
+            )
+        )
+        .group_by(Registration.postcode)
+        .order_by(func.count(Registration.id).desc(), Registration.postcode.asc())
+        .all()
+    )
+    per_postcode = [(r[0], r[1]) for r in per_postcode_raw]
+    totaal_met_postcode = sum(r[1] for r in per_postcode)
+    heeft_postcode_stats = registreer_postcode_actief or bool(per_postcode)
+
     # Recente 10 dagen met meeste bezoeken
     per_dag = (
         jaar_filter(
@@ -785,6 +809,9 @@ def overzicht():
         per_resultaat=per_resultaat,
         totaal_resultaten=totaal_resultaten,
         heeft_resultaten=heeft_resultaten,
+        per_postcode=per_postcode,
+        totaal_met_postcode=totaal_met_postcode,
+        heeft_postcode_stats=heeft_postcode_stats,
         nieuwe_klanten=nieuwe_klanten,
         terugkerende_klanten=totaal_jaar - nieuwe_klanten,
         per_dag=per_dag,

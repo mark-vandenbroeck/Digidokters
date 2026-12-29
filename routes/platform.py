@@ -176,6 +176,7 @@ def organisatie_nieuw():
         naam = request.form.get('naam', '').strip()
         slug = request.form.get('slug', '').strip().lower()
         actief = request.form.get('actief') == 'on'
+        registreer_postcode = request.form.get('registreer_postcode') == 'on'
 
         if not naam or not slug:
             flash('Naam en slug zijn verplicht.', 'danger')
@@ -185,7 +186,7 @@ def organisatie_nieuw():
             flash('Er bestaat al een organisatie met deze slug.', 'danger')
             return render_template('platform/organisatie_form.html', actie='Nieuw', org=None, form_data=request.form)
 
-        org = Organisatie(naam=naam, slug=slug, actief=actief)
+        org = Organisatie(naam=naam, slug=slug, actief=actief, registreer_postcode=registreer_postcode)
         db.session.add(org)
         db.session.commit()
         
@@ -206,7 +207,8 @@ def organisatie_wijzigen(org_id):
     if request.method == 'POST':
         naam = request.form.get('naam', '').strip()
         slug = request.form.get('slug', '').strip().lower()
-        org.actief = request.form.get('actief') == 'on'
+        org.actief = request.form.get('actief') == 'on' if org.id != 1 else True
+        org.registreer_postcode = request.form.get('registreer_postcode') == 'on'
 
         if not naam or not slug:
             flash('Naam en slug zijn verplicht.', 'danger')

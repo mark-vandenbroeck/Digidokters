@@ -41,7 +41,7 @@
                     <div class="form-text">Alleen kleine letters, cijfers en streepjes. Geen spaties.</div>
                 </div>
 
-                <div class="mb-4 form-check form-switch">
+                <div class="mb-3 form-check form-switch">
                     <input class="form-check-input" type="checkbox" id="actief" name="actief"
                            {% if not org or org.actief %}checked{% endif %}
                            {% if org and org.id == 1 %}disabled{% endif %}>
@@ -49,6 +49,13 @@
                     {% if org and org.id == 1 %}
                     <div class="form-text">De default organisatie kan niet worden gedeactiveerd.</div>
                     {% endif %}
+                </div>
+
+                <div class="mb-4 form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="registreer_postcode" name="registreer_postcode"
+                           {% if (form_data and form_data.get('registreer_postcode') == 'on') or (not form_data and org and org.registreer_postcode) %}checked{% endif %}>
+                    <label class="form-check-label" for="registreer_postcode">Postcode registreren bij bezoeken</label>
+                    <div class="form-text">Toont een optioneel postcodeveld (met snelkeuze-chips) bij registraties en voegt een postcode-overzicht toe aan de statistieken.</div>
                 </div>
 
                 <div class="d-flex gap-2">

@@ -170,7 +170,12 @@
                         </td>
                         <td class="text-nowrap">{{ r.datum.strftime('%d/%m/%Y') }}</td>
                         <td>
-                            <div class="fw-medium">{{ r.client }}</div>
+                            <div class="fw-medium">
+                                {{ r.client }}
+                                {% if r.postcode %}
+                                <span class="badge bg-light text-secondary border fw-normal ms-1" style="font-size: 0.72rem;" title="Postcode">{{ r.postcode }}</span>
+                                {% endif %}
+                            </div>
                             {% if r.locatie %}
                             <div class="text-muted small d-md-none" style="font-size: 0.75rem;"><i class="bi bi-geo-alt me-1 text-primary"></i>{{ r.locatie.naam }}</div>
                             {% endif %}

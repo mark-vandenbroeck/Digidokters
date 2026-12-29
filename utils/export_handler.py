@@ -9,7 +9,7 @@ from models.question_classification import QuestionClassification
 from extensions import db
 
 KOLOMMEN = [
-    'Registratienummer', 'Datum', 'Bezoeker', 'Digidokter',
+    'Registratienummer', 'Datum', 'Bezoeker', 'Postcode', 'Digidokter',
     'Nieuwe bezoeker', 'Herkomst', 'Geslacht', 'Onderwerp',
     'Vraagclassificatie', 'Resultaat', 'Leeftijdscategorie', 'Toestel', 'Locatie'
 ]
@@ -62,6 +62,7 @@ def _haal_registraties(
             'Registratienummer': reg.registratienummer,
             'Datum': reg.datum.strftime('%d/%m/%Y') if reg.datum else '',
             'Bezoeker': reg.client,
+            'Postcode': reg.postcode or '',
             'Digidokter': reg.digidokter.naam if reg.digidokter else '',
             'Nieuwe bezoeker': 'Ja' if reg.nieuwe_klant else 'Nee',
             'Herkomst': reg.herkomst.naam if reg.herkomst else '',

@@ -54,6 +54,13 @@
                                     <div class="fw-bold">Interne organisatie-communicatie</div>
                                     <div class="small">
                                         Verstuur belangrijke updates over werking, roostering, nieuwe applicatie-instructies of mededelingen rechtstreeks naar het e-mailadres van uw vrijwilligers en beheerders.
+                                        {% if current_user.rol == 'platformbeheerder' %}
+                                        <div class="mt-2">
+                                            <a href="{{ url_for('platform.communicatie') }}" class="alert-link">
+                                                <i class="bi bi-megaphone me-1"></i>Wilt u alle organisaties tegelijk mailen? Ga naar Platform Communicatie
+                                            </a>
+                                        </div>
+                                        {% endif %}
                                     </div>
                                 </div>
                             </div>

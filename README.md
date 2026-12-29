@@ -351,7 +351,7 @@ Zie de volledige [Handleiding: Agenda Import Script](file:///Users/mark/Python/D
 
 ## 🧪 Unit Tests Uitvoeren
 
-Het platform is uitgerust met een geautomatiseerde test-suite van **411 tests** verdeeld over 46 testbestanden die draaien op een in-memory SQLite database. **Elk afzonderlijk bestand in het project heeft een test coverage van minstens 80%**, met een totale projectdekking van **89%**.
+Het platform is uitgerust met een geautomatiseerde test-suite van **412 tests** verdeeld over 46 testbestanden die draaien op een in-memory SQLite database. **Elk afzonderlijk bestand in het project heeft een test coverage van minstens 80%**, met een totale projectdekking van **89%**.
 
 **Met pytest (aanbevolen):**
 ```bash
@@ -368,7 +368,7 @@ Het platform is uitgerust met een geautomatiseerde test-suite van **411 tests** 
 python -m unittest discover -s tests
 ```
 
-### 📋 Overzicht van de Unit Test Suite (411 tests)
+### 📋 Overzicht van de Unit Test Suite (412 tests)
 
 | # | Testbestand | Aantal Tests | Dekkingsgebied / Beschrijving |
 |---|---|:---:|---|
@@ -382,7 +382,7 @@ python -m unittest discover -s tests
 | 8 | `tests/test_audit.py` | 6 | Logging van mutaties op database-entiteiten, filtering op datum/gebruiker/tabel, sorteerbare kolommen en alfabetische filter-dropdowns |
 | 9 | `tests/test_auth.py` | 15 | Authenticatie, inloggen, logout, wachtwoordreset & verificatiecodes, wachtwoordwissel-dwang, organisatieselectie met menubehoud & groepsnaamweergave |
 | 10 | `tests/test_backup_handler.py` | 6 | Volledige backupgeneratie met eager loading, JSON-herstel van alle entiteiten en mappings, fallbacks voor optionele blokken en veilige transactierollback |
-| 11 | `tests/test_communicatie.py` | 18 | Interne & platform communicatie, broadcast e-mails, doelgroepfiltering op groepen, proefmail naar mezelf, JSON-snapshots van ontvangers, modelmethodes & strikte tenant-isolatie |
+| 11 | `tests/test_communicatie.py` | 19 | Interne & platform communicatie, broadcast e-mails over alle organisaties (beheerders, alle gebruikers of medewerkers), proefmail naar mezelf, JSON-snapshots van ontvangers, modelmethodes & strikte tenant-isolatie |
 | 12 | `tests/test_consultatie_locaties.py` | 7 | Consultatielocaties markeren, sticky sessiekeuze bij balieformulier "Nieuw bezoek" |
 | 13 | `tests/test_decorators_extended.py` | 4 | Toegangsbeheerdecorators (admin_required, actief_required, platform_admin_required, writer_required) inclusief edge cases |
 | 14 | `tests/test_deelnemers.py` | 21 | Deelnemersbeheer CRUD, vlag `registreer_deelnemers` op activiteitstypes, realtime LOV keuzelijst, postcode, leeftijdscategorie (LOV) en toestel (LOV), AJAX snel toevoegen en inline pop-up modal, capaciteitsbeheer (`max_deelnemers`), validatie tegen overschrijden en verlagen onder ingeschreven deelnemers, delete-blokkering van gekoppelde stamgegevens, agendalijst-indicatoren, 4e statistieken-tab (`Activiteiten & Deelnemers`) en backup/restore |
@@ -418,7 +418,7 @@ python -m unittest discover -s tests
 | 44 | `tests/test_text_extractor_extended.py` | 11 | Tekstextractie uit PDF, Word (DOCX/ODT), Excel (XLSX) en TXT, snippet-generatie en encoding handling |
 | 45 | `tests/test_user_delete_and_sorting.py` | 10 | Gebruikers veilig verwijderen/ontkoppelen, multi-tenant bescherming en tabel-sorteringen |
 | 46 | `tests/test_vraagcategorieen.py` | 9 | 10 gestandaardiseerde vraagcategorieën, asynchrone AI-classificaties (Gemini), batch-analyse en statistieken |
-| **Totaal** | **46 testsuites** | **411 tests** | **100% geslaagd** |
+| **Totaal** | **46 testsuites** | **412 tests** | **100% geslaagd** |
 
 ---
 

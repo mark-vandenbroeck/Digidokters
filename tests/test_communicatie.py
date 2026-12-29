@@ -160,6 +160,49 @@ class TestCommunicatieRoutes(BaseTestCase):
         assert log.aantal_ontvangers == 2
         assert len(log.ontvangers_lijst) == 2
 
+    @patch('utils.mail.verstuur_email')
+    def test_platform_communicatie_doelgroep_alle_gebruikers_en_medewerkers(self, mock_mail):
+        """Platformbeheerder kan ook alle actieve gebruikers of enkel medewerkers/lezers over alle organisaties mailen."""
+        mock_mail.return_value = (True, "OK")
+        self.login("platformadmin@test.com", "password123")
+
+        # 1. GET met doelgroep=alle_gebruikers toont zowel beheerders als medewerkers over alle organisaties
+        res_all_get = self.client.get('/platform/communicatie?doelgroep=alle_gebruikers')
+        assert res_all_get.status_code == 200
+        html_all = res_all_get.get_data(as_text=True)
+        assert 'admin@test.com' in html_all
+        assert 'admin.org2@test.com' in html_all
+        assert 'tim@test.com' in html_all
+        assert 'medewerker.org2@test.com' in html_all
+        assert 'inactief@test.com' not in html_all
+
+        # 2. POST met doelgroep=alle_gebruikers verstuurt naar alle 4 actieve gebruikers
+        res_all_post = self.client.post('/platform/communicatie', data={
+            'doelgroep': 'alle_gebruikers',
+            'onderwerp': 'Platformbericht voor iedereen',
+            'bericht': 'Beste gebruikers van alle organisaties.'
+        }, follow_redirects=True)
+        assert res_all_post.status_code == 200
+        assert 'Aankondiging succesvol verzonden naar 4 ontvanger(s)' in res_all_post.get_data(as_text=True)
+        sent_emails_all = set(mock_mail.call_args[0][0])
+        assert sent_emails_all == {'admin@test.com', 'admin.org2@test.com', 'tim@test.com', 'medewerker.org2@test.com'}
+
+        log_all = CommunicatieLog.query.filter_by(onderwerp='Platformbericht voor iedereen').first()
+        assert log_all is not None
+        assert log_all.doelgroep == 'alle_gebruikers'
+        assert log_all.aantal_ontvangers == 4
+
+        # 3. POST met doelgroep=alle_medewerkers verstuurt enkel naar medewerkers/lezers over alle organisaties
+        mock_mail.reset_mock()
+        res_med_post = self.client.post('/platform/communicatie', data={
+            'doelgroep': 'alle_medewerkers',
+            'onderwerp': 'Bericht voor medewerkers',
+            'bericht': 'Beste vrijwilligers.'
+        }, follow_redirects=True)
+        assert res_med_post.status_code == 200
+        sent_emails_med = set(mock_mail.call_args[0][0])
+        assert sent_emails_med == {'tim@test.com', 'medewerker.org2@test.com'}
+
     def test_platform_communicatie_validation_empty_fields(self):
         """Test validatie bij lege velden in platform communicatie."""
         self.login("platformadmin@test.com", "password123")
